@@ -17,6 +17,7 @@ import { clearSession, saveSession } from "@/lib/auth/session";
 import { BRAND } from "@/lib/brand";
 import { Checkbox } from "@/components/ui/Field";
 import { REASON_PARAM, REDIRECT_PARAM, afterLoginPath } from "@/features/auth/lib/loginRedirect";
+import { RESET_DONE_MESSAGE, RESET_DONE_PARAM } from "@/features/auth/lib/resetForm";
 
 /** What the page says for a Staff account (SPEC 1.1). */
 function staffMessage(): string {
@@ -33,11 +34,16 @@ export default function LoginPage() {
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
 
+  // 4.2: back from "Forgot password" with a new password.
+  const [resetDone, setResetDone] = useState(false);
+
   // Arriving from the portal with a Staff session: say why, once.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get(REASON_PARAM) === "staff") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get(REASON_PARAM) === "staff") {
       setServerError(staffMessage());
     }
+    if (params.get(RESET_DONE_PARAM) === "1") setResetDone(true);
   }, []);
 
   const {
@@ -121,6 +127,15 @@ export default function LoginPage() {
               <br />
               to access your account.
             </p>
+
+            {resetDone && !serverError && (
+              <div
+                role="status"
+                className="mt-6 rounded-lg border border-working-edge bg-working-wash px-3.5 py-2.5 text-sm text-working-ink"
+              >
+                {RESET_DONE_MESSAGE}
+              </div>
+            )}
 
             {serverError && (
               <div
